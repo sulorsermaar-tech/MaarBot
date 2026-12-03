@@ -1,0 +1,89 @@
+# ============================================================
+#  Maar AI Admin — ไฟล์ตั้งค่า
+#  ก๊อปไฟล์นี้เป็น config.yaml แล้วแก้ค่า
+#  วิธีเอา ID: Discord > ตั้งค่า > ขั้นสูง > เปิด "โหมดนักพัฒนา"
+#            แล้วคลิกขวาที่ห้อง/ยศ/เซิฟ > "คัดลอก ID"
+# ============================================================
+
+guild_id: 000000000000000000          # ID เซิฟ Discord
+
+staff_role_ids:                       # ยศแอดมิน/สตาฟ (คนมียศ Administrator ใช้ได้อยู่แล้ว)
+  - 000000000000000000
+
+ai:
+  model: "claude-sonnet-5-5"          # โมเดลหลัก (ตอบคำถาม/ticket)
+  fast_model: "claude-haiku-5-5"      # โมเดลเร็ว ราคาถูก (ตรวจข้อความ/สรุป ticket)
+  max_tokens: 900
+  qa_fast: true                       # ห้องถามตอบ/พูดคุยใช้โมเดลเร็ว (Haiku) ตอบไวขึ้น / ticket ยังใช้โมเดลหลัก
+  bot_name: "Maar AI"
+  persona: |
+    พูดเป็นกันเอง ลงท้ายด้วย "ครับ" ใช้อีโมจิไดโนได้นิดหน่อย 🦖
+    รักเซิฟ Maar Island และอยากให้ทุกคนเล่นสนุกอย่างแฟร์
+
+qa:
+  channel_ids:                        # ห้องที่บอทตอบทุกข้อความ (เช่น #ถามตอบ)
+    - 000000000000000000
+  smart_channel_ids: []               # ห้องคุยทั่วไป (เช่น #พูดคุยก่อนเข้าเกาะ) บอทตอบเฉพาะคำถาม ไม่แทรกตอนคนคุยเล่น
+  answer_on_mention: true             # ห้องอื่น ตอบเมื่อแท็กบอท
+  cooldown_seconds: 8                 # กันคนถามรัวจนเปลืองค่า API
+
+knowledge:
+  sync_channel_ids:                   # ห้องกฎ / FAQ / ข้อมูลเซิฟ ที่ให้บอทดึงไปเรียนรู้
+    - 000000000000000000
+  sync_every_hours: 6                 # ดึงใหม่อัตโนมัติทุกกี่ชั่วโมง (0 = ไม่ดึงเอง ใช้ /kb-sync)
+  max_chars: 150000
+  web_urls:                           # หน้าเว็บที่ให้บอทอ่าน (ดึงพร้อม /kb-sync)
+    - https://maar-island.com/
+    - https://maar-island.com/rules-1.html
+    - https://maar-island.com/rules.html
+  web_follow_links: true              # ไล่อ่านทุกหน้าที่ลิงก์ถึงกันในเว็บเดียวกันด้วย
+  web_max_pages: 30
+
+tickets:
+  category_id: 000000000000000000     # หมวดหมู่ที่จะสร้างห้อง ticket
+  panel_channel_id: 000000000000000000 # ห้องที่มีปุ่มเปิด ticket (บอทจะแนะนำห้องนี้)
+  transcript_channel_id: 000000000000000000  # ห้องเก็บบันทึก ticket (ให้เห็นแค่แอดมิน)
+  max_open_per_user: 1
+  debounce_seconds: 4                 # รอผู้ใช้พิมพ์จบก่อนให้ AI ตอบ
+  types:
+    - { key: help,   label: "สอบถาม / ช่วยเหลือ", emoji: "❓" }
+    - { key: bug,    label: "บัค / ไดโนหาย",      emoji: "🦖" }
+    - { key: report, label: "รีพอร์ตผู้เล่น",      emoji: "🚨" }
+    - { key: appeal, label: "อุทธรณ์แบน",         emoji: "⚖️" }
+
+moderation:
+  enabled: true
+  log_channel_id: 000000000000000000  # ห้อง log แอดมิน (AutoMod + การแจ้งเตือนจาก AI)
+  exempt_channel_ids: []              # ห้องที่ไม่ตรวจ
+  max_mentions: 5                     # แท็กเกินนี้ = ลบ + timeout
+  block_invites: true                 # ลบลิงก์เชิญ Discord อื่น
+  blocked_domains: []                 # เช่น ["grabify.link", "iplogger.org"]
+  spam:
+    max_messages: 6                   # ส่งเกิน 6 ข้อความ
+    per_seconds: 8                    # ภายใน 8 วินาที = สแปม
+    timeout_minutes: 5
+  ai_check:
+    enabled: true                     # ให้ AI อ่านข้อความแล้วแจ้งแอดมินเมื่อสงสัยว่าผิดกฎ
+    min_length: 12                    # ข้อความสั้นกว่านี้ไม่ส่งให้ AI (ประหยัด)
+    channel_ids: []                   # ว่าง = ทุกห้อง / ใส่ ID = ตรวจเฉพาะห้องนั้น
+
+welcome:
+  channel_id: 000000000000000000      # 0 = ปิด
+  message: |
+    ยินดีต้อนรับ {user} สู่ **{server}** 🦖 (สมาชิกคนที่ {count})
+    อ่านกฎก่อนเล่น แล้วถามอะไรก็ได้ในห้องถามตอบ ผู้ช่วย AI ตอบตลอด 24 ชม.!
+
+rcon:
+  enabled: true
+  host: "127.0.0.1"                   # บอทอยู่เครื่องเดียวกับเซิฟ ใช้ 127.0.0.1
+  port: 8888                          # ดู RconPort ใน Game.ini ของเซิฟ
+  status_channel_id: 000000000000000000  # ห้องแสดงสถานะเซิฟอัปเดตเอง (0 = ปิด)
+  update_seconds: 60
+  codes:                              # รหัสคำสั่ง RCON ของ Evrima (แก้เฉพาะถ้าเกมเปลี่ยน)
+    announce: 0x10
+    server_details: 0x12
+    player_list: 0x40
+
+panel:                                # หน้าต่างสมุดความรู้ (เปิดในเครื่องนี้เท่านั้น)
+  port: 8787                          # เข้าที่ http://localhost:8787
+  open_browser: true                  # เปิดเบราว์เซอร์ให้เองตอนบอทออนไลน์

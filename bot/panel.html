@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สมุดความรู้ · Maar AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1311; --panel:#171c19; --panel2:#1e2521; --line:#2a332e; --text:#e8efe9; --muted:#93a39a;
+    --accent:#5bd68a; --accent2:#2f8f57; --warn:#f0b54a; --bad:#ef6a5b; --note:#c79bff; --web:#5fb3ff;
+    --file:#ffb86b; --discord:#8b9bff; --manual:#9ad1c0; --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--text);font:15px/1.55 "Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif}
+  button,input,textarea,select{font:inherit;color:inherit}
+  header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:#121714}
+  header .logo{font-size:26px}
+  header h1{font-size:18px;margin:0;font-weight:700}
+  header .sub{color:var(--muted);font-size:13px}
+  header .grow{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--bad)} .dot.on{background:var(--accent)}
+  main{display:grid;grid-template-columns:minmax(280px,1fr) minmax(360px,1.25fr) minmax(320px,1.1fr);gap:16px;padding:16px;height:calc(100% - 64px)}
+  @media (max-width:1100px){main{grid-template-columns:1fr;height:auto}}
+  .col{display:flex;flex-direction:column;gap:16px;min-height:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;min-height:0}
+  .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .card h2 .count{color:var(--muted);font-weight:400;font-size:13px}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+  .grow{flex:1}
+  .scroll{overflow:auto;min-height:0}
+  input[type=text],input[type=url],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none}
+  input:focus,textarea:focus{border-color:var(--accent2)}
+  textarea{resize:vertical;min-height:110px}
+  .btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#3d4a42}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#08210f;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.danger{color:var(--bad)}
+  .btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .row{display:flex;gap:8px;align-items:center}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .tab{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--muted)}
+  .tab.on{background:var(--panel2);color:var(--text);border-color:#3d4a42}
+  .pane{display:none;flex-direction:column;gap:10px} .pane.on{display:flex}
+  /* sources */
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);cursor:pointer;color:var(--muted);background:transparent}
+  .chip.on{color:var(--text);background:var(--panel2)}
+  .src{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .src:hover{background:var(--panel2);border-color:var(--line)}
+  .src.off{opacity:.45}
+  .src .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:15px;flex:none}
+  .src .t{flex:1;min-width:0}
+  .src .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .src .t small{color:var(--muted);font-size:12px}
+  .k-note .ic{background:#2c2240;color:var(--note)} .k-web .ic{background:#1b2c3d;color:var(--web)}
+  .k-file .ic{background:#3a2a19;color:var(--file)} .k-discord .ic{background:#23284a;color:var(--discord)}
+  .k-manual .ic{background:#1b322c;color:var(--manual)}
+  .sw{position:relative;width:38px;height:22px;flex:none}
+  .sw input{opacity:0;width:0;height:0}
+  .sw span{position:absolute;inset:0;background:#39443e;border-radius:99px;transition:.15s}
+  .sw span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+  .sw input:checked+span{background:var(--accent2)} .sw input:checked+span:before{transform:translateX(16px)}
+  .meter{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:8px}
+  .meter i{display:block;height:100%;background:var(--accent)}
+  /* drop */
+  .drop{border:2px dashed #3a463f;border-radius:var(--r);padding:26px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+  .drop.hover{border-color:var(--accent);background:#17251d;color:var(--text)}
+  .drop .big{font-size:30px}
+  .linkrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+  .linkrow .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .linkrow small{color:var(--muted)} .err{color:var(--bad)}
+  /* channels */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{position:sticky;top:0;background:var(--panel);text-align:center;font-weight:500;color:var(--muted);font-size:12px;padding:6px 4px;border-bottom:1px solid var(--line)}
+  th:first-child{text-align:left}
+  td{padding:6px 4px;border-bottom:1px solid #202823}
+  td.c{text-align:center}
+  td .cat{color:var(--muted);font-size:11px;display:block}
+  input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+  /* chat */
+  .chat{display:flex;flex-direction:column;gap:10px;padding-right:4px}
+  .msg{max-width:92%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+  .msg.me{align-self:flex-end;background:#244a33;border-bottom-right-radius:4px}
+  .msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg .meta{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .tag{padding:1px 8px;border-radius:99px;font-size:11px}
+  .tag.y{background:#1d3a28;color:var(--accent)} .tag.n{background:#3a2c1a;color:var(--warn)}
+  .empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:14px}
+  /* modal + toast */
+  .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .modal.on{display:flex}
+  .modal .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;padding:18px;gap:10px}
+  .modal pre{white-space:pre-wrap;background:var(--panel2);border-radius:10px;padding:12px;margin:0;overflow:auto;font:13px/1.6 "Noto Sans Thai",system-ui,sans-serif}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#22302a;border:1px solid #355343;padding:10px 18px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;z-index:20}
+  .toast.on{opacity:1} .toast.bad{background:#3a1f1c;border-color:#6b2f29}
+  .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;background:transparent;border:0;padding:7px 10px;cursor:pointer;color:var(--muted);font-size:13px}
+  .seg button.on{background:var(--panel2);color:var(--text)}
+  label.opt{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🦖</div>
+  <div>
+    <h1>สมุดความรู้ของบอท</h1>
+    <div class="sub" id="botname">กำลังโหลด…</div>
+  </div>
+  <div class="grow"></div>
+  <span class="pill" id="kbstat">-</span>
+  <button class="btn" id="syncBtn" title="ดึงข้อมูลจากห้อง Discord และเว็บใหม่">🔄 อัปเดตความรู้ทั้งหมด</button>
+</header>
+
+<main>
+  <!-- ซ้าย: แหล่งความรู้ -->
+  <section class="col">
+    <div class="card grow">
+      <h2>📚 สิ่งที่บอทรู้ <span class="count" id="srcCount"></span></h2>
+      <input type="text" id="srcSearch" placeholder="ค้นหา…" style="margin-bottom:8px">
+      <div class="filters" id="filters"></div>
+      <div class="scroll grow" id="srcList"></div>
+      <div class="meter" title="ปริมาณความรู้"><i id="meter" style="width:0"></i></div>
+      <p class="hint" style="margin:6px 0 0">ปิดสวิตช์ = บอทไม่ใช้แหล่งนั้นชั่วคราว · กดที่รายการเพื่อดู/แก้</p>
+    </div>
+  </section>
+
+  <!-- กลาง: เพิ่มความรู้ + ตั้งค่า -->
+  <section class="col">
+    <div class="card">
+      <h2>✨ สอนบอทเพิ่ม</h2>
+      <div class="tabs">
+        <button class="tab on" data-pane="pNote">✍️ เขียนเอง</button>
+        <button class="tab" data-pane="pLink">🔗 ลิงก์เว็บ</button>
+        <button class="tab" data-pane="pFile">📄 ไฟล์</button>
+      </div>
+      <div class="pane on" id="pNote">
+        <input type="text" id="noteTitle" placeholder="หัวข้อ เช่น วิธีดมกลิ่นหาอาหาร">
+        <textarea id="noteText" placeholder="เขียนสิ่งที่อยากให้บอทรู้ หรือบอกวิธีตอบ เช่น&#10;ถ้ามีคนถามว่าดมกลิ่นยังไง ให้บอกว่ากดปุ่ม ... ค้างไว้ แล้วมองหาไอคอน ..."></textarea>
+        <div class="row"><input type="hidden" id="notePath"><div class="grow"></div>
+          <button class="btn" id="noteClear">ล้าง</button>
+          <button class="btn primary" id="noteSave">💾 บันทึกให้บอทจำ</button></div>
+      </div>
+      <div class="pane" id="pLink">
+        <div class="row"><input type="url" id="linkUrl" placeholder="วางลิงก์ เช่น https://maar-island.com/survival.html">
+          <button class="btn primary" id="linkAdd">อ่านเลย</button></div>
+        <label class="opt"><input type="checkbox" id="linkFollow"> อ่านทุกหน้าที่ลิงก์ต่อกันในเว็บเดียวกันด้วย (สูงสุด 30 หน้า)</label>
+        <div id="linkList" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+      <div class="pane" id="pFile">
+        <div class="drop" id="drop">
+          <div class="big">📥</div>
+          <div><b>ลากไฟล์มาวางตรงนี้</b> หรือคลิกเพื่อเลือก</div>
+          <small>รองรับ .txt .md .pdf .docx .html .csv (สูงสุด 20MB)</small>
+          <input type="file" id="fileInput" multiple hidden accept=".txt,.md,.pdf,.docx,.html,.htm,.csv,.json">
+        </div>
+        <div id="fileResult" class="hint"></div>
+      </div>
+    </div>
+
+    <div class="card grow">
+      <h2>⚙️ บอทดูแลห้องไหน</h2>
+      <p class="hint"><b>เรียนรู้</b> = อ่านห้องนี้เป็นความรู้ (เช่น ห้องกฎ) · <b>เฝ้าดู</b> = คอยดูแชท ใครมีปัญหาก็เข้าไปช่วย · <b>ตอบทุกข้อความ</b> = ห้องถามบอทโดยเฉพาะ</p>
+      <div class="scroll grow" style="max-height:420px">
+        <table><thead><tr><th>ห้อง</th><th>📖 เรียนรู้</th><th>👀 เฝ้าดู</th><th>💬 ตอบทุกข้อความ</th></tr></thead>
+        <tbody id="chBody"></tbody></table>
+      </div>
+      <div class="row" style="margin-top:10px"><span class="hint" style="margin:0" id="chHint"></span><div class="grow"></div>
+        <button class="btn primary" id="chSave">💾 บันทึกห้อง</button></div>
+    </div>
+  </section>
+
+  <!-- ขวา: บุคลิก + ลองคุย -->
+  <section class="col">
+    <div class="card">
+      <h2>🗣️ บุคลิก / วิธีพูดของบอท</h2>
+      <textarea id="persona" style="min-height:120px"></textarea>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap">
+        <div class="seg" title="วิธีจับว่าใครมีปัญหาในห้องเฝ้าดู">
+          <button data-v="ai" title="ฉลาดกว่า จับได้แม้ไม่มีคำถาม">🧠 AI ดูเอง</button><button data-v="keywords" title="ประหยัดกว่า ดูจากคำอย่าง ไหม/ยังไง/ไม่เจอ">🔤 ดูจากคำ</button>
+        </div>
+        <div class="grow"></div>
+        <button class="btn primary" id="personaSave">💾 บันทึก</button>
+      </div>
+    </div>
+    <div class="card grow">
+      <h2>🧪 ลองคุยกับบอท <span class="count">(ไม่โพสต์ลง Discord)</span></h2>
+      <div class="scroll grow chat" id="chat"><div class="empty">ลองพิมพ์แบบที่ผู้เล่นพิมพ์จริง เช่น "ดมอึไม่เจอ"<br>ถ้าบอทตอบผิด กด ✏️ สอนคำตอบที่ถูก</div></div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="ask" placeholder="พิมพ์คำถาม แล้วกด Enter">
+        <button class="btn primary" id="askBtn">ส่ง</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="box">
+  <div class="row"><h2 style="margin:0;font-size:16px" id="mTitle"></h2><div class="grow"></div><button class="btn sm" id="mClose">✕</button></div>
+  <small class="hint" id="mPath" style="margin:0"></small>
+  <pre id="mBody"></pre>
+  <div class="row"><div class="grow"></div><button class="btn danger" id="mDel">🗑️ ลบ</button><button class="btn" id="mEdit">✏️ แก้ไข</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KIND = {note:["✍️","โน้ต"], web:["🌐","เว็บ"], file:["📄","ไฟล์"], discord:["💬","Discord"], manual:["📝","ไฟล์ในเครื่อง"]};
+let S = null, filter = "all", mode = "ai", chDirty = false, personaDirty = false;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function toast(msg, bad){ const t=$("toast"); t.textContent=msg; t.className="toast on"+(bad?" bad":""); clearTimeout(t._h); t._h=setTimeout(()=>t.className="toast",2600); }
+async function api(path, body, isForm){
+  const opt = body===undefined ? {} : {method:"POST", headers:{"X-Maar":"1"}, body: isForm? body : JSON.stringify(body)};
+  if(body!==undefined && !isForm) opt.headers["Content-Type"]="application/json";
+  const r = await fetch(path, opt); let j={}; try{ j = await r.json(); }catch(e){}
+  if(!r.ok) throw new Error(j.error || ("HTTP "+r.status));
+  return j;
+}
+async function busy(btn, fn){ btn.disabled=true; try{ await fn(); } catch(e){ toast(e.message,true); } finally{ btn.disabled=false; } }
+
+async function load(){
+  S = await api("/api/state");
+  $("botname").innerHTML = `<span class="dot ${S.bot.ready?"on":""}" style="display:inline-block"></span> ${esc(S.bot.name)} · ${esc(S.bot.guild)}`;
+  const pct = Math.min(100, S.stats.chars / S.stats.max_chars * 100);
+  $("kbstat").textContent = `📚 ${S.stats.files} แหล่ง · ${S.stats.chars.toLocaleString()} ตัวอักษร`;
+  $("meter").style.width = pct+"%"; $("meter").style.background = pct>=100 ? "var(--warn)" : "var(--accent)";
+  $("meter").parentElement.title = pct>=100 ? "ความรู้เยอะมาก บอทจะเลือกเฉพาะส่วนที่เกี่ยวกับคำถาม" : `ใช้ไป ${pct.toFixed(0)}% ของขนาดที่ส่งให้ AI ได้ทั้งหมด`;
+  if(!personaDirty){ $("persona").value = S.settings.persona || "";
+    mode = S.settings.detect_mode; document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on", b.dataset.v===mode)); }
+  renderSources(); renderLinks(); if(!chDirty) renderChannels();
+}
+
+function renderSources(){
+  const counts = {all:S.sources.length}; S.sources.forEach(s=>counts[s.kind]=(counts[s.kind]||0)+1);
+  $("filters").innerHTML = ["all","note","web","file","discord","manual"].filter(k=>counts[k]).map(k =>
+    `<button class="chip ${filter===k?"on":""}" data-k="${k}">${k==="all"?"ทั้งหมด":KIND[k][0]+" "+KIND[k][1]} ${counts[k]}</button>`).join("");
+  $("filters").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{filter=c.dataset.k; renderSources();});
+  const q = $("srcSearch").value.trim().toLowerCase();
+  const list = S.sources.filter(s => (filter==="all"||s.kind===filter) && (!q || (s.title+s.path).toLowerCase().includes(q)));
+  $("srcCount").textContent = `(${S.sources.filter(s=>s.enabled).length} เปิดอยู่)`;
+  $("srcList").innerHTML = list.length ? list.map(s => `
+    <div class="src k-${s.kind} ${s.enabled?"":"off"}" data-p="${esc(s.path)}">
+      <div class="ic">${KIND[s.kind][0]}</div>
+      <div class="t"><b>${esc(s.title)}</b><small>${KIND[s.kind][1]} · ${s.chars.toLocaleString()} ตัวอักษร</small></div>
+      <label class="sw" onclick="event.stopPropagation()"><input type="checkbox" ${s.enabled?"checked":""} data-p="${esc(s.path)}"><span></span></label>
+    </div>`).join("") : `<div class="empty">ยังไม่มี — เริ่มสอนบอทจากช่องตรงกลางได้เลย</div>`;
+  $("srcList").querySelectorAll(".src").forEach(el=>el.onclick=()=>openSource(el.dataset.p));
+  $("srcList").querySelectorAll(".sw input").forEach(cb=>cb.onchange=async()=>{
+    try{ await api("/api/source/toggle",{path:cb.dataset.p, enabled:cb.checked}); toast(cb.checked?"เปิดใช้แล้ว":"ปิดไว้แล้ว"); load(); }catch(e){toast(e.message,true)}
+  });
+}
+$("srcSearch").oninput = renderSources;
+
+let cur = null;
+async function openSource(p){
+  try{ cur = await api("/api/source?path="+encodeURIComponent(p)); }catch(e){ return toast(e.message,true); }
+  $("mTitle").textContent = (KIND[cur.kind]||["",""])[0]+" "+cur.title; $("mPath").textContent = cur.path;
+  $("mBody").textContent = cur.text.length>60000 ? cur.text.slice(0,60000)+"\n…(ตัดเพื่อแสดงผล)" : cur.text;
+  $("mDel").style.display = cur.deletable?"":"none"; $("mEdit").style.display = cur.editable?"":"none";
+  $("modal").classList.add("on");
+}
+$("mClose").onclick = ()=>$("modal").classList.remove("on");
+$("modal").onclick = e=>{ if(e.target.id==="modal") $("modal").classList.remove("on"); };
+$("mDel").onclick = ()=>busy($("mDel"), async()=>{
+  if(!confirm("ลบ \""+cur.title+"\" ออกจากความรู้ของบอท?")) return;
+  await api("/api/source/delete",{path:cur.path}); $("modal").classList.remove("on"); toast("ลบแล้ว"); load();
+});
+$("mEdit").onclick = ()=>{ $("modal").classList.remove("on"); tab("pNote");
+  $("noteTitle").value = cur.title; $("noteText").value = cur.text; $("notePath").value = cur.path; $("noteText").focus(); };
+
+function tab(id){ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.pane===id));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===id)); }
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>tab(t.dataset.pane));
+
+$("noteClear").onclick = ()=>{ $("noteTitle").value=""; $("noteText").value=""; $("notePath").value=""; };
+$("noteSave").onclick = ()=>busy($("noteSave"), async()=>{
+  await api("/api/note",{title:$("noteTitle").value, text:$("noteText").value, path:$("notePath").value||null});
+  $("noteClear").onclick(); toast("✅ บอทจำแล้ว"); load();
+});
+
+function ago(t){ if(!t) return "ยังไม่เคย"; const m=Math.round((Date.now()/1000-t)/60); return m<1?"เมื่อกี้":m<60?m+" นาทีที่แล้ว":Math.round(m/60)+" ชม.ที่แล้ว"; }
+function renderLinks(){
+  $("linkList").innerHTML = S.links.map(l=>`
+    <div class="linkrow"><div class="u" title="${esc(l.url)}">🌐 ${esc(l.url)}<br>
+      <small>${l.pages.length} หน้า · อัปเดต ${ago(l.last_sync)}${l.follow?" · ทั้งเว็บ":""}</small>
+      ${l.error?`<br><small class="err">${esc(l.error)}</small>`:""}</div>
+      <button class="btn sm" data-r="${l.id}">🔄</button><button class="btn sm danger" data-d="${l.id}">🗑️</button></div>`).join("")
+    || `<div class="hint">ยังไม่มีลิงก์</div>`;
+  $("linkList").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>busy(b,async()=>{ await api("/api/link/refresh",{id:b.dataset.r}); toast("อ่านใหม่แล้ว"); load(); }));
+  $("linkList").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>busy(b,async()=>{ if(!confirm("ลบลิงก์นี้และหน้าที่อ่านมาทั้งหมด?"))return; await api("/api/link/delete",{id:b.dataset.d}); toast("ลบแล้ว"); load(); }));
+}
+$("linkAdd").onclick = ()=>busy($("linkAdd"), async()=>{
+  const url=$("linkUrl").value.trim(); if(!url) return toast("วางลิงก์ก่อน",true);
+  toast("กำลังอ่านเว็บ…");
+  const j = await api("/api/link",{url, follow:$("linkFollow").checked});
+  $("linkUrl").value=""; toast(j.link.error? "⚠️ "+j.link.error : `✅ อ่านแล้ว ${j.link.pages.length} หน้า`, !!j.link.error); load();
+});
+$("linkUrl").onkeydown = e=>{ if(e.key==="Enter") $("linkAdd").click(); };
+
+const drop=$("drop");
+drop.onclick=()=>$("fileInput").click();
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("hover")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("hover")}));
+drop.addEventListener("drop",e=>upload(e.dataTransfer.files));
+$("fileInput").onchange=e=>upload(e.target.files);
+async function upload(files){
+  if(!files.length) return; const fd=new FormData(); [...files].forEach(f=>fd.append("file",f,f.name));
+  $("fileResult").textContent="กำลังอ่านไฟล์…";
+  try{ const j=await api("/api/upload",fd,true);
+    $("fileResult").innerHTML=j.results.map(r=>r.ok?`✅ ${esc(r.name)} (${r.chars.toLocaleString()} ตัวอักษร)`:`❌ ${esc(r.name)}: ${esc(r.error)}`).join("<br>");
+    load(); }catch(e){ $("fileResult").textContent=""; toast(e.message,true); }
+  $("fileInput").value="";
+}
+
+function renderChannels(){
+  const set = k => new Set(S.settings[k]);
+  const L=set("learn"), W=set("smart"), A=set("answer_all");
+  $("chBody").innerHTML = S.channels.map(c=>`<tr>
+    <td>${c.forum?"🗂️":"#"} ${esc(c.name)}<span class="cat">${esc(c.category)}</span></td>
+    <td class="c"><input type="checkbox" data-k="learn" value="${c.id}" ${L.has(c.id)?"checked":""}></td>
+    <td class="c">${c.forum?"":`<input type="checkbox" data-k="smart" value="${c.id}" ${W.has(c.id)?"checked":""}>`}</td>
+    <td class="c">${c.forum?"":`<input type="checkbox" data-k="answer_all" value="${c.id}" ${A.has(c.id)?"checked":""}>`}</td></tr>`).join("")
+    || `<tr><td colspan="4" class="empty">ยังโหลดรายชื่อห้องไม่ได้ (บอทยังไม่ออนไลน์?)</td></tr>`;
+  $("chHint").textContent = `เรียนรู้ ${L.size} · เฝ้าดู ${W.size} · ตอบทุกข้อความ ${A.size}`;
+  $("chBody").querySelectorAll("input").forEach(i=>i.onchange=()=>{ chDirty=true; $("chHint").textContent="ยังไม่ได้บันทึก ⚠️"; });
+}
+$("chSave").onclick = ()=>busy($("chSave"), async()=>{
+  const pick=k=>[...document.querySelectorAll(`#chBody input[data-k=${k}]:checked`)].map(i=>i.value);
+  await api("/api/settings",{learn:pick("learn"), smart:pick("smart"), answer_all:pick("answer_all")});
+  chDirty=false; toast("✅ บันทึกห้องแล้ว (ใช้ได้ทันที)"); load();
+});
+
+$("persona").oninput=()=>personaDirty=true;
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{ personaDirty=true; mode=b.dataset.v; document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b)); });
+$("personaSave").onclick = ()=>busy($("personaSave"), async()=>{
+  await api("/api/settings",{persona:$("persona").value, detect_mode:mode}); personaDirty=false; toast("✅ บันทึกบุคลิกแล้ว"); load();
+});
+
+function bubble(cls, html){ const c=$("chat"); c.querySelector(".empty")?.remove(); const d=document.createElement("div"); d.className="msg "+cls; d.innerHTML=html; c.appendChild(d); c.scrollTop=c.scrollHeight; return d; }
+async function send(){
+  const q=$("ask").value.trim(); if(!q) return; $("ask").value="";
+  bubble("me", esc(q)); const b=bubble("bot","กำลังคิด…"); $("askBtn").disabled=true;
+  try{ const j=await api("/api/ask",{question:q});
+    b.innerHTML = esc(j.answer) + `<div class="meta">
+      <span class="tag ${j.would_reply?"y":"n"}">${j.would_reply?"👀 ในห้องเฝ้าดู บอทจะเข้าไปตอบ":"🤐 ในห้องเฝ้าดู บอทจะเงียบ (ตอบเมื่อแท็ก)"}</span>
+      <span>${(j.ms/1000).toFixed(1)} วิ</span><button class="btn sm" data-fix>✏️ สอนคำตอบที่ถูก</button></div>`;
+    b.querySelector("[data-fix]").onclick=()=>{ tab("pNote"); $("notePath").value="";
+      $("noteTitle").value=q.slice(0,60); $("noteText").value=`ถ้ามีคนถามว่า: ${q}\nให้ตอบว่า: `; $("noteText").focus(); };
+  }catch(e){ b.textContent="❌ "+e.message; }
+  $("askBtn").disabled=false; $("ask").focus();
+}
+$("askBtn").onclick=send; $("ask").onkeydown=e=>{ if(e.key==="Enter") send(); };
+
+$("syncBtn").onclick=()=>busy($("syncBtn"), async()=>{ toast("กำลังอัปเดตความรู้…"); const j=await api("/api/sync",{});
+  toast(`✅ ห้อง ${j.rooms.length} · เว็บ ${j.pages} หน้า`); load(); });
+
+load().catch(e=>toast("เชื่อมบอทไม่ได้: "+e.message,true));
+setInterval(()=>{ if(!document.hidden && !$("modal").classList.contains("on")) load().catch(()=>{}); }, 30000);
+</script>
+</body>
+</html>
