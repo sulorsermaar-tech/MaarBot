@@ -39,10 +39,15 @@ Write-Host 'installing requirements'
 if ($LASTEXITCODE) { throw 'pip install failed' }
 
 function Stop-MaarBotProcess {
+    # The venv python.exe is a launcher: the bot itself runs in a child under the base Python.
+    # Collect both before stopping the task, or the child is orphaned and a second bot starts.
+    $all = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'")
+    $launchers = @($all | Where-Object { $_.ExecutablePath -eq $Venv -and $_.CommandLine -match '-m bot' })
+    $ids = @($launchers | ForEach-Object { $_.ProcessId })
+    $ids += @($all | Where-Object { $ids -contains $_.ParentProcessId } | ForEach-Object { $_.ProcessId })
     Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
-    Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
-        Where-Object { $_.ExecutablePath -eq $Venv -and $_.CommandLine -match '-m bot' } |
-        ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    foreach ($id in $ids) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+    if ($ids) { Write-Host "stopped bot processes: $($ids -join ', ')" }
 }
 
 $action = New-ScheduledTaskAction -Execute $Venv -Argument '-X utf8 -u -m bot' -WorkingDirectory $Root
